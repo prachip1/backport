@@ -1,23 +1,20 @@
 import React from 'react'
-import { SocialIcon } from 'react-social-icons';
-import { Link, useNavigate } from 'react-router-dom';
+import { SocialIcon } from 'react-social-icons'
+
 export default function ShowHeader() {
-
-  const navigate = useNavigate();
-
   return (
     <header className="flex flex-col gap-6">
       <div className="flex items-center gap-5">
         <img src="/prachishead.png" className="w-20 h-20 rounded-full object-cover" alt="Prachi Priyadarshini" />
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold text-gray-900">Hi, I&apos;m Prachi 👋</h1>
-          <p className="text-sm text-gray-500">Product builder &amp; messy fullstack dev</p>
+          <h1 className="text-2xl font-semibold text-gray-900">Prachi Priyadarshini</h1>
+          <p className="text-sm text-gray-500">Full stack developer, product builder &amp; web app maker</p>
         </div>
       </div>
 
       <p className="text-gray-700 text-base leading-relaxed">
-        I build web apps for individuals who want their ideas out in the market.
-        Some are live, some I&apos;m still shipping — everything I&apos;m working on lives below.
+        Hi, I&apos;m Prachi. I build web apps and practical product tools for people who want their ideas out in the market.
+        Some are live, some I&apos;m still shipping, and everything I&apos;m working on lives below.
       </p>
 
       <div className="flex flex-wrap items-center gap-3">

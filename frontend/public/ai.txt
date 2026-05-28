@@ -1,0 +1,6 @@
+Prachi Priyadarshini is a full stack developer and product builder. This website is the official portfolio for Prachi, also known online as getajobprachi and justgetajobprachi.
+
+Canonical portfolio URL: https://backport-frontend.vercel.app/
+Primary identity: Prachi Priyadarshini
+Topics: portfolio, full stack developer, web apps, React, Node.js, MongoDB, product builder, MOR, Makers of Resume.
+
