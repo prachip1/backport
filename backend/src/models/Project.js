@@ -13,6 +13,9 @@ const projectSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  logo: {
+    type: String,
+  },
   images: {
     type: [String], // Array of image URLs or paths
     required: true,

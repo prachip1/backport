@@ -13,10 +13,26 @@ export default function AddProjects() {
   const [desc, setDesc] = useState('');
   const [projlink, setProjLink] = useState('');
   const [githublink, setGithubLink] = useState('');
+  const [logo, setLogo] = useState('');
   const [images, setImages] = useState([]);
   const [uploading, setUploading] = useState(false);
   const { user } = useUser();
   const [thumbnail, setThumbnail] = useState('');
+
+  const handleLogoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const storageRef = ref(storage, `project-logos/${uuidv4()}`);
+    uploadBytes(storageRef, file)
+      .then((snapshot) => {
+        getDownloadURL(snapshot.ref).then((url) => {
+          setLogo(url);
+          toast.success('Logo uploaded.');
+        });
+      })
+      .catch(() => toast.error('Error uploading logo.'));
+  };
 
   const handleImageChange = (e) => {
     const files = e.target.files;
@@ -46,12 +62,12 @@ export default function AddProjects() {
     if (uploading) return;
     if (!user) { toast.error('User not logged in!'); return; }
 
-    const projectData = { title, tags, desc, images, projlink, githublink, thumbnail, clerkUserId: user.id };
+    const projectData = { title, tags, desc, logo, images, projlink, githublink, thumbnail, clerkUserId: user.id };
     try {
       setUploading(true);
       await axios.post('https://backport-backend.vercel.app/api/addproject', projectData);
       toast.success('Project added successfully!');
-      setTitle(''); setDesc(''); setTags(''); setImages([]); setProjLink(''); setGithubLink(''); setThumbnail('');
+      setTitle(''); setDesc(''); setTags(''); setLogo(''); setImages([]); setProjLink(''); setGithubLink(''); setThumbnail('');
     } catch {
       toast.error('Error adding project.');
     } finally {
@@ -107,6 +123,29 @@ export default function AddProjects() {
               rows={4}
               className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Project Logo</label>
+            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-xl p-6 cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition">
+              <FiUpload className="text-2xl text-gray-400" />
+              <span className="text-sm text-gray-500">Click to upload logo</span>
+              <span className="text-xs text-gray-400">PNG, JPG, SVG, WEBP</span>
+              <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+            </label>
+
+            {logo && (
+              <div className="relative mt-4 h-20 w-20 rounded-lg overflow-hidden border-2 border-indigo-500">
+                <img src={logo} alt="Project logo preview" className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setLogo('')}
+                  className="absolute top-1 right-1 bg-white/90 text-gray-700 rounded-full w-5 h-5 flex items-center justify-center hover:bg-red-500 hover:text-white transition"
+                >
+                  <FiX className="text-xs" />
+                </button>
+              </div>
+            )}
           </div>
 
           <div>
