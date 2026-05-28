@@ -27,8 +27,9 @@ export default function HomeProjects({ limit }) {
         fetchProjects();
     }, [limit]);
 
-    const builtProjects = projects.filter((project) => isMOR(project.title));
-    const buildingProjects = projects.filter((project) => !isMOR(project.title));
+    const isBuiltProject = (project) => project.projectType === 'built' || (!project.projectType && isMOR(project.title));
+    const builtProjects = projects.filter(isBuiltProject);
+    const buildingProjects = projects.filter((project) => !isBuiltProject(project));
 
     const renderProject = (project) => {
         const link = project.projlink || project.githublink;

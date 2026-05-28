@@ -16,6 +16,11 @@ const projectSchema = new mongoose.Schema({
   logo: {
     type: String,
   },
+  projectType: {
+    type: String,
+    enum: ['built', 'building'],
+    default: 'building',
+  },
   images: {
     type: [String], // Array of image URLs or paths
     required: true,

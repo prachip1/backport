@@ -91,7 +91,7 @@ router.get('/verify-api-key', async (req, res) => {
 
 // Route to add a new project
 router.post('/addproject', async (req, res) => {
-  const { title, tags, desc, logo, images, projlink, githublink, clerkUserId } = req.body;
+  const { title, tags, desc, logo, projectType, images, projlink, githublink, clerkUserId } = req.body;
   //const clerkUserId = req.clerkUserId; // Assuming you have a middleware that sets req.clerkUserId
 
   try {
@@ -100,6 +100,7 @@ router.post('/addproject', async (req, res) => {
       tags,
       desc,
       logo,
+      projectType,
       images,
       projlink,
       githublink,

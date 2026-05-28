@@ -11,6 +11,7 @@ export default function AddProjects() {
   const [title, setTitle] = useState('');
   const [tags, setTags] = useState('');
   const [desc, setDesc] = useState('');
+  const [projectType, setProjectType] = useState('building');
   const [projlink, setProjLink] = useState('');
   const [githublink, setGithubLink] = useState('');
   const [logo, setLogo] = useState('');
@@ -62,12 +63,12 @@ export default function AddProjects() {
     if (uploading) return;
     if (!user) { toast.error('User not logged in!'); return; }
 
-    const projectData = { title, tags, desc, logo, images, projlink, githublink, thumbnail, clerkUserId: user.id };
+    const projectData = { title, tags, desc, projectType, logo, images, projlink, githublink, thumbnail, clerkUserId: user.id };
     try {
       setUploading(true);
       await axios.post('https://backport-backend.vercel.app/api/addproject', projectData);
       toast.success('Project added successfully!');
-      setTitle(''); setDesc(''); setTags(''); setLogo(''); setImages([]); setProjLink(''); setGithubLink(''); setThumbnail('');
+      setTitle(''); setDesc(''); setTags(''); setProjectType('building'); setLogo(''); setImages([]); setProjLink(''); setGithubLink(''); setThumbnail('');
     } catch {
       toast.error('Error adding project.');
     } finally {
@@ -123,6 +124,18 @@ export default function AddProjects() {
               rows={4}
               className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Project Type</label>
+            <select
+              value={projectType}
+              onChange={(e) => setProjectType(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+            >
+              <option value="building">Tools I am building</option>
+              <option value="built">Tools I have built</option>
+            </select>
           </div>
 
           <div>
