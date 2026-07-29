@@ -86,6 +86,21 @@ export default function EditProject() {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Project Type</label>
+            <select
+              name="projectType"
+              value={project.projectType || 'building'}
+              onChange={handleInputChange}
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+            >
+              <option value="building">Tools I am building</option>
+              <option value="built">Tools I have built</option>
+              <option value="pet">Pet projects</option>
+            </select>
+            <p className="text-xs text-gray-400 mt-1">Controls which section this shows under on the home page</p>
+          </div>
+
+          <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">Tags</label>
             <input
               type="text"

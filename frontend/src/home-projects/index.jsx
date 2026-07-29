@@ -49,9 +49,15 @@ export default function HomeProjects({ limit }) {
         fetchProjects();
     }, [limit]);
 
-    const isBuiltProject = (project) => project.projectType === 'built' || (!project.projectType && isMOR(project.title));
-    const builtProjects = projects.filter(isBuiltProject);
-    const buildingProjects = projects.filter((project) => !isBuiltProject(project));
+    const groupOf = (project) => {
+        if (project.projectType === 'pet') return 'pet';
+        if (project.projectType === 'built' || (!project.projectType && isMOR(project.title))) return 'built';
+        return 'building';
+    };
+
+    const builtProjects = projects.filter((project) => groupOf(project) === 'built');
+    const buildingProjects = projects.filter((project) => groupOf(project) === 'building');
+    const petProjects = projects.filter((project) => groupOf(project) === 'pet');
 
     const renderProject = (project, index) => {
         const link = project.projlink || project.githublink;
@@ -134,6 +140,7 @@ export default function HomeProjects({ limit }) {
         <section className="flex flex-col gap-8">
             {renderGroup('Tools I have built', builtProjects, 'MOR project will appear here.', 0)}
             {renderGroup('Tools I am building', buildingProjects, 'New tools will be uploaded here later.', 60)}
+            {renderGroup('Pet projects', petProjects, 'Pet projects will appear here.', 120)}
         </section>
     );
 }

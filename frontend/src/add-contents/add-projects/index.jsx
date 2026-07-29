@@ -135,6 +135,7 @@ export default function AddProjects() {
             >
               <option value="building">Tools I am building</option>
               <option value="built">Tools I have built</option>
+              <option value="pet">Pet projects</option>
             </select>
           </div>
 

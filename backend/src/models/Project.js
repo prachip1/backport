@@ -18,7 +18,7 @@ const projectSchema = new mongoose.Schema({
   },
   projectType: {
     type: String,
-    enum: ['built', 'building'],
+    enum: ['built', 'building', 'pet'],
     default: 'building',
   },
   images: {
