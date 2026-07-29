@@ -4,7 +4,13 @@
       "Bash(npm install *)",
       "PowerShell(netstat *)",
       "PowerShell(taskkill *)",
-      "Bash(curl -s https://backport-backend.vercel.app/api/showprojects)"
+      "Bash(curl -s https://backport-backend.vercel.app/api/showprojects)",
+      "Bash(npm run *)",
+      "Bash(npx eslint *)",
+      "Bash(printf 'example.clerk.accounts.dev$')",
+      "Bash(VITE_CLERK_PUBLISHABLE_KEY=pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk npx vite --port 5177 --strictPort)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5177/)",
+      "Bash(curl -s http://localhost:5177/src/motion/Reveal.jsx)"
     ]
   }
 }
