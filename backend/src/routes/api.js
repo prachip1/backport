@@ -6,7 +6,6 @@ const Tool=require('../models/Tool');
 const Slider=require('../models/Slider');
 
 const router = express.Router();
-const authenticateToken=require('../middlewares/authMiddleware')
 const { requireAdmin, requireSignedIn } = require('../middlewares/requireAdmin');
 // Generate API key
 router.post('/generate-api-key', requireSignedIn, async (req, res) => {
@@ -41,14 +40,9 @@ router.post('/generate-api-key', requireSignedIn, async (req, res) => {
 });
 
 // Route to get API keys and website for the user
-router.get('/your-api-keys', authenticateToken, async (req, res) => {
+router.get('/your-api-keys', requireSignedIn, async (req, res) => {
   try {
-    // Extract Clerk user ID from the Authorization header
-    const clerkUserId = req.headers.authorization?.split(' ')[1];
-
-    if (!clerkUserId) {
-      return res.status(400).json({ message: 'clerkUserId not provided in request' });
-    }
+    const clerkUserId = req.clerkUserId; // from the verified Clerk token
 
     // Find the user by their Clerk ID
     const user = await User.findOne({ clerkUserId });
