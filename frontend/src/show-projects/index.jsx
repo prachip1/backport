@@ -72,7 +72,7 @@ export default function ShowProjects() {
                 {/* Image */}
                 <div className="sm:w-48 h-40 sm:h-auto flex-shrink-0 bg-gray-100">
                   <img
-                    src={project.images?.[0] || '/placeholder-project.jpg'}
+                    src={project.images?.[0] || '/placeholderport.png'}
                     alt={project.title}
                     className="w-full h-full object-cover"
                   />

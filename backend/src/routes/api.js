@@ -7,9 +7,11 @@ const Slider=require('../models/Slider');
 
 const router = express.Router();
 const authenticateToken=require('../middlewares/authMiddleware')
+const { requireAdmin, requireSignedIn } = require('../middlewares/requireAdmin');
 // Generate API key
-router.post('/generate-api-key', async (req, res) => {
-  const { clerkUserId, website } = req.body;
+router.post('/generate-api-key', requireSignedIn, async (req, res) => {
+  const { website } = req.body;
+  const clerkUserId = req.clerkUserId; // from the verified token, not the request body
 
   console.log('Received request:', req.body); // Log the request
 
@@ -90,7 +92,7 @@ router.get('/verify-api-key', async (req, res) => {
 //adding projects
 
 // Route to add a new project
-router.post('/addproject', async (req, res) => {
+router.post('/addproject', requireAdmin, async (req, res) => {
   const { title, tags, desc, logo, projectType, images, projlink, githublink, clerkUserId } = req.body;
   //const clerkUserId = req.clerkUserId; // Assuming you have a middleware that sets req.clerkUserId
 
@@ -132,7 +134,7 @@ router.get('/showprojects', async (req, res) => {
 
 
 // Route to add a new tools
-router.post('/addtool', async (req, res) => {
+router.post('/addtool', requireAdmin, async (req, res) => {
   const { tools } = req.body; // Array of tools
 
   try {
@@ -160,7 +162,7 @@ router.get('/gettools', async (req, res) => {
 
 
 
-router.delete('/deletetool', async (req, res) => {
+router.delete('/deletetool', requireAdmin, async (req, res) => {
   const { toolId } = req.body; // Get tool ID from the request body
 
   try {
@@ -180,7 +182,7 @@ router.delete('/deletetool', async (req, res) => {
 
 
 // Delete project by ID
-router.delete('/deleteproject', async (req, res) => {
+router.delete('/deleteproject', requireAdmin, async (req, res) => {
   const { projectId } = req.body; // Get project ID from the request body
 
   try {
@@ -214,7 +216,7 @@ router.get('/showprojects/:projectId', async (req, res) => {
 
 //update project
 
-router.put('/showprojects/:projectId', async (req, res) => {
+router.put('/showprojects/:projectId', requireAdmin, async (req, res) => {
   try {
     const { projectId } = req.params;
     const updatedData = req.body;
@@ -236,7 +238,7 @@ router.put('/showprojects/:projectId', async (req, res) => {
 
 //route to add slider image
 
-router.post('/addsliderimage', async (req, res) => {
+router.post('/addsliderimage', requireAdmin, async (req, res) => {
   const { title, image, clerkUserId } = req.body;
 
   try {
@@ -279,7 +281,7 @@ router.get('/getsliderimage', async (req, res) => {
 //route to delete slider image
 
 // Delete a slider image by ID (with user validation)
-router.delete('/deletesliderimage', async (req, res) => {
+router.delete('/deletesliderimage', requireAdmin, async (req, res) => {
   const { sliderId, clerkUserId } = req.body; // Require both sliderId and clerkUserId
 
   if (!sliderId || !clerkUserId) {

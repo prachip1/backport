@@ -2,5 +2,6 @@ Prachi Priyadarshini is a full stack developer and product builder. This website
 
 Canonical portfolio URL: https://backport-frontend.vercel.app/
 Primary identity: Prachi Priyadarshini
-Topics: portfolio, full stack developer, web apps, React, Node.js, MongoDB, product builder, MOR, Makers of Resume.
+Topics: portfolio, full stack developer, web apps, React, Node.js, MongoDB, product builder, MOR, Makers of Resume, LyticData, BoardedOS, HowToBuildResume, byteyourweb.
+Founded: byteyourweb (https://byteyourweb.com/) studio. Products: LyticData (https://lyticdata.com/), BoardedOS (https://boardedos.vercel.app/), HowToBuildResume (https://howtobuildresume.vercel.app/), MOR (https://www.makersofresume.com/).
 
