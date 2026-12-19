@@ -91,6 +91,30 @@ export default function EditProject() {
     setProject((prev) => ({ ...prev, images: prev.images.filter((img) => img !== url) }));
   };
 
+  // Runs when the user picks a logo file. Uploads it and puts its URL in project.logo
+  const handleLogoChange = (e) => {
+    // Only one logo, so take the first picked file (?. avoids a crash if files is missing)
+    const file = e.target.files?.[0];
+    // Stop if the user closed the picker without choosing a file
+    if (!file) return;
+    // Clear the input so picking the same file again still triggers onChange
+    e.target.value = '';
+    // Save it in the "project-logos" folder (same folder the Add Project form uses), with a unique name
+    const storageRef = ref(storage, `project-logos/${uuidv4()}`);
+    // Upload the file
+    uploadBytes(storageRef, file)
+      // When the upload finishes, get the file's public URL
+      .then((snap) => getDownloadURL(snap.ref))
+      .then((url) => {
+        // Replace the old logo URL with the new one (saved when "Save Changes" is clicked)
+        setProject((prev) => ({ ...prev, logo: url }));
+        // Tell the user it worked and that they still need to save
+        toast.success('Logo uploaded. Click "Save Changes" to keep it.');
+      })
+      // If the upload or URL lookup fails, show an error
+      .catch(() => toast.error('Error uploading logo.'));
+  };
+
   if (!project) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -156,6 +180,35 @@ export default function EditProject() {
 
         {/* Edit Form */}
         <div className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 flex flex-col gap-5">
+          {/* Project logo: shows the current logo with a remove button, and lets you upload a new one */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Project Logo</label>
+            <div className="flex items-center gap-4">
+              {/* Current logo preview, only shown if the project has a logo */}
+              {project.logo && (
+                <div className="relative h-20 w-20 flex-shrink-0 rounded-lg overflow-hidden border-2 border-indigo-500">
+                  <img src={project.logo} alt="Project logo" className="h-full w-full object-cover" />
+                  {/* X button: clears the logo (an empty string means "no logo"; the home page then hides it) */}
+                  <button
+                    type="button"
+                    onClick={() => setProject((prev) => ({ ...prev, logo: '' }))}
+                    className="absolute top-1 right-1 bg-white/90 text-gray-700 rounded-full w-5 h-5 flex items-center justify-center hover:bg-red-500 hover:text-white transition"
+                  >
+                    <FiX className="text-xs" />
+                  </button>
+                </div>
+              )}
+              {/* Dashed upload box. Being a <label>, clicking it opens the hidden file input inside */}
+              <label className="flex-1 flex flex-col items-center justify-center gap-1 border-2 border-dashed border-gray-300 rounded-xl p-4 cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition">
+                <FiUpload className="text-xl text-gray-400" />
+                {/* Text changes depending on whether there is already a logo */}
+                <span className="text-sm text-gray-500">{project.logo ? 'Replace logo' : 'Upload logo'}</span>
+                {/* Hidden file picker: one image only; calls handleLogoChange when a file is chosen */}
+                <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+              </label>
+            </div>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">Description</label>
             <textarea
