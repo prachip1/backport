@@ -2,8 +2,16 @@ import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ProjectCarousel from './ProjectCarousel';
-import { FiSave, FiArrowLeft } from 'react-icons/fi';
+// Icons: save, back arrow, upload (for the "Add images" box) and X (for the remove-image button)
+import { FiSave, FiArrowLeft, FiUpload, FiX } from 'react-icons/fi';
 import { toast, Toaster } from 'react-hot-toast';
+// --- Firebase image upload ---
+// The Firebase Storage instance set up in src/config/firebaseConfig.js
+import { storage } from '@/config/firebaseConfig';
+// ref: points to a file location in the bucket; uploadBytes: uploads the file; getDownloadURL: gets its public URL
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+// Makes a random unique id, used as the file name so two uploads never overwrite each other
+import { v4 as uuidv4 } from 'uuid';
 
 export default function EditProject() {
   const [project, setProject] = useState(null);
@@ -22,11 +30,30 @@ export default function EditProject() {
     fetchProject();
   }, [projectId]);
 
+  // Leaves the edit page and returns to wherever the user came from
+  const goBack = () => {
+    // React Router stores the position in its history as "idx". Above 0 means the user reached
+    // this page from another page of the app in this tab (e.g. the home page), so go back one step
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    // window.opener is set when another page opened this tab with window.open (the projects list does).
+    // That page is still open in its own tab, so close this one. The browser allows it because a script opened the tab
+    } else if (window.opener) {
+      // Reload the projects list in the other tab so it shows the edited data, then close this tab
+      window.opener.location.reload();
+      window.close();
+    // Opened directly (pasted URL, bookmark, refresh): there is nowhere to go back to, so go to the projects list
+    } else {
+      navigate('/show-projects');
+    }
+  };
+
   const handleUpdate = async () => {
     try {
       await axios.put(`https://backport-backend.vercel.app/api/showprojects/${projectId}`, project);
       toast.success('Project updated!');
-      setTimeout(() => navigate('/show-projects'), 1000);
+      // Wait 1 second so the "Project updated!" toast can be seen, then go back
+      setTimeout(goBack, 1000);
     } catch {
       toast.error('Failed to update project.');
     }
@@ -35,6 +62,33 @@ export default function EditProject() {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setProject({ ...project, [name]: value });
+  };
+
+  // Runs when the user picks one or more images in the file input
+  const handleImageUpload = (e) => {
+    // e.target.files is a FileList (not a real array), so turn it into an array; use [] if nothing was picked
+    const files = Array.from(e.target.files || []);
+    // Upload each picked file on its own
+    files.forEach((file) => {
+      // Where the file goes in Firebase Storage: the "projects" folder, with a unique random name
+      const storageRef = ref(storage, `projects/${uuidv4()}`);
+      // Upload the file's bytes to that location
+      uploadBytes(storageRef, file)
+        // When the upload finishes, ask Firebase for the file's public download URL
+        .then((snap) => getDownloadURL(snap.ref))
+        // Add that URL to the end of project.images. The updater form (prev) => ... always uses the
+        // latest state, so several uploads finishing at the same time don't overwrite each other
+        .then((url) => setProject((prev) => ({ ...prev, images: [...(prev.images || []), url] })))
+        // If the upload or the URL lookup fails, show an error toast
+        .catch(() => toast.error('Error uploading image.'));
+    });
+  };
+
+  // Removes one image (by its URL) from the project's image list.
+  // This only updates the form; it is saved when "Save Changes" is clicked. The file stays in Firebase Storage.
+  const handleRemoveImage = (url) => {
+    // Keep every image except the one whose URL matches
+    setProject((prev) => ({ ...prev, images: prev.images.filter((img) => img !== url) }));
   };
 
   if (!project) {
@@ -52,9 +106,37 @@ export default function EditProject() {
     <div className="min-h-screen bg-gray-50 p-6 md:p-10">
       <Toaster position="top-right" />
       <div className="max-w-3xl mx-auto">
+        {/* Image manager: shows the current images and lets you add or remove them */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
+          {/* Section heading */}
+          <label className="block text-sm font-medium text-gray-700 mb-3">Project Images</label>
+          {/* Row of thumbnails that wraps onto new lines */}
+          <div className="flex flex-wrap gap-3 mb-4">
+            {/* One thumbnail per image URL; || [] stops a crash if the project has no images field */}
+            {(project.images || []).map((img) => (
+              // The URL is unique, so it works as React's key
+              <div key={img} className="relative h-20 w-20 rounded-lg overflow-hidden border border-gray-200">
+                {/* The image, cropped to fill the 80x80 box */}
+                <img src={img} alt="" className="h-full w-full object-cover" />
+                {/* Small X button in the top-right corner that removes this image.
+                    type="button" so it never acts as a form submit button */}
+                <button type="button" onClick={() => handleRemoveImage(img)}
+                  className="absolute top-1 right-1 bg-white/90 rounded-full w-5 h-5 flex items-center justify-center hover:bg-red-500 hover:text-white">
+                  <FiX className="text-xs" />
+                </button>
+              </div>
+            ))}
+          </div>
+          {/* Dashed "Add images" box. It is a <label>, so clicking anywhere on it opens the hidden file input inside */}
+          <label className="flex items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-xl p-4 cursor-pointer hover:border-indigo-400">
+            <FiUpload /> <span className="text-sm text-gray-500">Add images</span>
+            {/* Hidden file picker: images only, several at once; calls handleImageUpload when files are chosen */}
+            <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
+          </label>
+        </div>
         <div className="flex items-center gap-3 mb-8">
           <button
-            onClick={() => navigate('/show-projects')}
+            onClick={goBack}
             className="p-2 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-600 transition"
           >
             <FiArrowLeft />

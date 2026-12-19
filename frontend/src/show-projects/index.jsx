@@ -86,7 +86,7 @@ export default function ShowProjects() {
                       {user && (
                         <div className="flex gap-2 flex-shrink-0">
                           <button
-                            onClick={() => navigate(`/show-projects/edit/${project._id}`)}
+                            onClick={() => window.open(`/show-projects/edit/${project._id}`, '_blank')}
                             className="p-2 rounded-lg border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 text-gray-500 hover:text-indigo-600 transition"
                             title="Edit"
                           >
