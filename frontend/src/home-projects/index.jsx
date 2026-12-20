@@ -139,7 +139,8 @@ export default function HomeProjects({ limit }) {
     return (
         <section className="flex flex-col gap-8">
             {renderGroup('Tools I have built', builtProjects, 'MOR project will appear here.', 0)}
-            {renderGroup('Tools I am building', buildingProjects, 'New tools will be uploaded here later.', 60)}
+            {/* Hidden for now — uncomment to show the "Tools I am building" section again */}
+            {/* {renderGroup('Tools I am building', buildingProjects, 'New tools will be uploaded here later.', 60)} */}
             {renderGroup('Pet projects', petProjects, 'Pet projects will appear here.', 120)}
         </section>
     );
